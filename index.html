@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>我的私人片库</title>
+<style>
+:root {
+  color-scheme: light;
+  scrollbar-gutter: stable;
+  --canvas: #f5f6f8;
+  --text: #181b23;
+  --secondary: #535a68;
+  --quiet: #656d7b;
+  --bar: #f7f8fa;
+  --line: #dfe2e8;
+  --control: #e8ebf0;
+  --control-hover: #dfe4eb;
+  --selected: #212835;
+  --on-selected: #fff;
+  --focus: #2463ab;
+  --link: #235c9d;
+  --poster-fallback: #dce4ed;
+  --poster-shadow: 0 14px 28px -15px #1d294b59, 0 1px 2px #1d294b24;
+  --poster-outline: #202c371a;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #13151a;
+  --text: #f5f6f9;
+  --secondary: #bbc0cb;
+  --quiet: #a5afbe;
+  --bar: #171a20;
+  --line: #303540;
+  --control: #252a34;
+  --control-hover: #353d49;
+  --selected: #edf2fa;
+  --on-selected: #171c26;
+  --focus: #93bcf8;
+  --link: #a1c7fb;
+  --poster-fallback: #26303c;
+  --poster-shadow: 0 15px 28px -15px #000a, 0 1px 2px #0006;
+  --poster-outline: #ffffff16;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--canvas); color: var(--text); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+.wrap { width: min(1320px, calc(100% - clamp(44px, 9vw, 148px))); margin-inline: auto; }
+header { background: var(--bar); border-bottom: 1px solid var(--line); }
+.topbar { min-height: 68px; display: flex; align-items: center; gap: 22px; }
+.brand { margin: 0 auto 0 0; font-size: 18px; font-weight: 720; white-space: nowrap; }
+.search { width: min(320px, 34vw); }
+.search input {
+  width: 100%; height: 39px; padding: 8px 13px; font: inherit;
+  border: 1px solid var(--line); border-radius: 9px;
+  background: var(--control); color: var(--text);
+}
+.search input::placeholder { color: var(--quiet); }
+.theme { display: flex; align-items: center; gap: 3px; padding: 3px; background: var(--control); border-radius: 9px; }
+.theme button, .category {
+  border: 0; cursor: pointer; font: 640 13px/1.25 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  padding: 8px 12px; color: var(--secondary); background: transparent; border-radius: 6px; white-space: nowrap;
+}
+.theme button:hover, .category:hover { background: var(--control-hover); color: var(--text); }
+.theme button[aria-pressed="true"], .category[aria-pressed="true"] {
+  background: var(--selected); color: var(--on-selected);
+}
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+main { padding: clamp(30px, 5.5vw, 75px) 0 42px; }
+.collection-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 16px; }
+h1 { font-size: clamp(34px, 4.2vw, 55px); margin: 0; line-height: 1.08; font-weight: 790; letter-spacing: -.048em; }
+#count { color: var(--quiet); font-size: 14px; white-space: nowrap; }
+.filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 clamp(24px, 3.5vw, 44px); }
+#categories { padding: 4px 1px; display: flex; gap: 8px; overflow-x: auto; max-width: 100%; }
+.category { min-height: 34px; padding-inline: 16px; background: var(--control); border-radius: 999px; }
+#wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; column-gap: clamp(26px, 3vw, 48px); row-gap: clamp(34px, 4vw, 58px); }
+.card { display: flex; flex-direction: column; text-decoration: none; color: inherit; min-width: 0; border-radius: 12px; }
+.artwork {
+  position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 2 / 3; display: grid; place-items: center;
+  border-radius: 12px; background: var(--poster-fallback); color: var(--secondary);
+  padding: 15px; text-align: center; box-shadow: var(--poster-shadow);
+}
+.artwork::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid var(--poster-outline); pointer-events: none; }
+.artwork img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .24s ease; }
+a.card:hover .artwork img, a.card:focus-visible .artwork img { transform: scale(1.025); }
+.card-body { display: flex; flex-direction: column; flex: 1; padding: 14px 1px 0; }
+.card h2 { font-size: clamp(18px, 1.8vw, 23px); font-weight: 755; line-height: 1.22; letter-spacing: -.018em; margin: 0; overflow-wrap: anywhere; }
+.collection-meta { margin: 5px 0 0; font-size: 13px; color: var(--quiet); overflow-wrap: anywhere; }
+.collection-meta strong { color: var(--text); font-weight: 660; }
+.english { margin: 3px 0 0; color: var(--quiet); font-size: 12px; overflow-wrap: anywhere; }
+.latest { margin: 8px 0 5px; font-size: 13px; color: var(--quiet); overflow-wrap: anywhere; }
+.latest strong { color: var(--text); font-weight: 660; }
+.description { margin: 9px 0 12px; color: var(--secondary); font-size: 13px; line-height: 1.6; }
+.entry { color: var(--link); margin-top: 12px; align-self: flex-start; font-size: 13px; font-weight: 670; text-underline-offset: 3px; padding-top: 2px; }
+a.card:hover .entry, a.card:focus-visible .entry { text-decoration: underline; }
+#empty { color: var(--secondary); padding: 28px 0; }
+footer { margin-top: 42px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--quiet); }
+footer a { color: inherit; }
+@media(max-width: 1100px) { #wall { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media(max-width: 740px) {
+  .wrap { width: calc(100% - 34px); }
+  .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 13px 0; }
+  .brand { font-size: 16px; }
+  .theme { grid-column: 2; grid-row: 1; }
+  .theme button { font-size: 12px; padding: 7px 9px; }
+  .search { grid-column: 1 / -1; width: 100%; }
+  #wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 16px; }
+  .collection-head { margin-bottom: 12px; }
+  .card-body { padding-top: 10px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .artwork img { transition: none; }
+  a.card:hover .artwork img, a.card:focus-visible .artwork img { transform: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar wrap">
+    <p class="brand">我的私人片库</p>
+    <label class="search"><input id="search" type="search" aria-label="搜索剧名" placeholder="搜索中英文剧名" autocomplete="off"></label>
+    <div class="theme" id="theme" role="group" aria-label="外观">
+      <button type="button" data-choice="system" aria-pressed="true">跟随系统</button>
+      <button type="button" data-choice="light" aria-pressed="false">浅色</button>
+      <button type="button" data-choice="dark" aria-pressed="false">深色</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="collection-head"><h1 id="heading">最近播出</h1><span id="count" aria-live="polite"></span></div>
+  <div class="filters">
+    <nav id="categories" aria-label="收藏分类"></nav>
+  </div>
+  <section id="wall" aria-labelledby="heading"></section>
+  <p id="empty" hidden>没有找到符合筛选条件的收藏。</p>
+  <footer>收藏来自 Obsidian · 海报参考 <a href="https://www.tvmaze.com/" target="_blank" rel="noopener noreferrer">TVmaze</a></footer>
+</main>
+<script type="application/json" id="library">{"shows":[{"title":"马普尔小姐","english":"Agatha Christie's Marple","year":"2004","seasons":"S01–S06","summary":"圣玛丽米德村的闲话总让马普尔小姐想起一些旧事，她从熟悉的人情里看出一桩桩命案的破绽。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/6/15975.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~11NxQ5vyX7aQjiiY7CwWh3Tz2TBuEfb5eSynl2HAss0llzvAuN7NbXgTu7Ri1OYfGZrcJViGOur0NJ_hYHzu0cM|XETG2vlPAgk","category":"英剧","latest":{"showId":882,"date":"2013-12-29","label":"S06E03 · Endless Night","source":"https://www.tvmaze.com/episodes/82436/agatha-christies-marple-6x03-endless-night"}},{"title":"书虫侦探","english":"Bookish","year":"2025","seasons":"S01–S02＋特辑","summary":"战后伦敦，一位书商借助书本和对人情的观察协助警方破案。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/638/1596345.jpg","category":"英剧","latest":{"date":"2026-12-16","label":"特辑 · The Crown of Destiny - Part Two"},"link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1qZICF4tbaGcHESHAm3K9gdXHcs-TjfoivSyZ1lQ7vdj0OrnzMIsd52m19g0ctWAu4MiPbRf3nG4qeeH6Fp-IA8|w7Fwp6Qo-vk"},{"title":"小镇疑云","english":"Broadchurch","year":"2013","seasons":"S01–S03","summary":"海滨小镇的男孩遇害，两名警探追查真相，案情逐渐撕开原本紧密的社区。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/405/1014385.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~117J7KEdxTmEKKumg8OdS8mFrH8XFY0OBO2wY8OXVsWe9FqJhcKTp953wxuZBwlXfzuzbEaKh80S7UyFHFBB6Nc|IpoH6xnhKKE","category":"英剧","latest":{"showId":306,"date":"2017-04-17","label":"S03E08","source":"https://www.tvmaze.com/episodes/1058879/broadchurch-3x08-episode-8"}},{"title":"库珀和弗莱","english":"Cooper and Fry","year":"2025","seasons":"S01","summary":"两位办案风格迥异的年轻警探在峰区搭档，调查当地的命案。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/598/1495799.jpg","category":"英剧","latest":{"date":"2025-12-09","label":"S01E04 · Episode 4"},"link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1M98xwH3XfVYjibGKektDzCvTN6xmFIhlecZub9djIuXLIFkaxmubItBGftk41M3y2E7guVKbEPtsqdAVk49xQA|rtHT0yEnTjI"},{"title":"悬案解码","english":"Dept. Q","year":"2025","seasons":"S01","summary":"一名脾气古怪的爱丁堡警探接手积压冷案，从一宗失踪案查回多年前的秘密。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/571/1427771.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1ZQL_CioNNyU4GiKaK35U_0NBS5bBfvEtKWCztm7Bgh43WH-FwgWTK2MlPkU2r6YBEERbCT023nMBowPTzpmirQ|G_XxKxDvXBg","category":"英剧","latest":{"showId":68408,"date":"2025-05-29","label":"S01E09","source":"https://www.tvmaze.com/episodes/3242100/dept-q-1x09-episode-9"}},{"title":"唐顿庄园","english":"Downton Abbey","year":"2010","seasons":"S01–S06＋特辑及电影","summary":"从贵族一家到楼下的仆人，一座约克郡庄园里的人都要面对时代推着他们改变的生活。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/1/4601.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1UeXj8sevpjcAcxJ65Lpz9zsDYSgXaBPQqCDRR9OmT9F4qgQ3CeAmM5knr0Y3myhjKzzl0-s__YZ79yuk9PXVCs|F1fyLPeZUJ4","category":"英剧","latest":{"showId":251,"date":"2015-12-25","label":"The Finale","source":"https://www.tvmaze.com/episodes/623237/downton-abbey-s06-special-the-finale"}},{"title":"摩斯探长前传","english":"Endeavour","year":"2012","seasons":"S01–S09＋纪录片","summary":"还很年轻的摩斯在牛津跟着督察瑟斯迪办案，学院、乐声和字谜围绕着他的早年警探生涯。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/449/1123748.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1cYVRdhG7ZQAx7ZKQYta7QMJnpe8h6aIPEmXxern4aAXH26_JnqiZEr7iMLVteYozrJR8MeWlwVA9xF0KX1aO7Y|hB9acguH2aU","category":"英剧","latest":{"showId":1268,"date":"2023-03-12","label":"S09E03 · Exeunt","source":"https://www.tvmaze.com/episodes/2491481/endeavour-9x03-exeunt"}},{"title":"布朗神父","english":"Father Brown","year":"2013","seasons":"S01–S13","summary":"英格兰乡间的天主教神父常被卷进本地命案，他懂得如何听出供词背后藏着的心事。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/17/43213.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1scd-gtSBSb0wLwgFfiDQ24fCw3BpXG15g3jYXNT3xK4tJoPymKGFPqZNlmx2lL840C75EqGMVaNbjk1ExXjCJg|W4jwbr4Xtgk","category":"英剧","latest":{"showId":3156,"date":"2026-01-09","label":"S13E10 · The Bishop's Revenge","source":"https://www.tvmaze.com/episodes/3514065/father-brown-13x10-the-bishops-revenge"}},{"title":"野探哈莉","english":"Harry Wild","year":"2022","seasons":"S01–S05","summary":"退休文学教授哈莉搬到儿子家后遇上一宗案子，后来和年轻搭档联手追查更多谜题。","poster":"https://static.tvmaze.com/uploads/images/medium_portrait/629/1574413.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1CHEeN0CZTNgEVFbql-xA4RUqXNYxyf2i4OTLKaV76TICohu__D-NZYlrj2vdgaVOWb94J9ekdKjFg0ZmVK6BtY|DtfOSMpf_1Q","category":"英剧","latest":{"showId":54766,"date":"2026-07-27","label":"S05E06 · Stotious","source":"https://www.tvmaze.com/episodes/3650956/harry-wild-5x06-stotious"}},{"title":"谜探路德维希","english":"Ludwig","year":"2024","seasons":"S01–S02＋特辑","summary":"字谜高手假扮失踪的双胞胎哥哥混进警局，试着用解谜的办法侦办凶案，也追查哥哥的下落。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/637/1594123.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1pW-kNcfhNJoMxM1fnA4AbNUr009hxHcnBun3npLfbUNJ0ScvLaS4hpug4jgIzVQLw9NK2gGnng7E5gh9PFqmvU|2Nxt_cK7ILg","category":"英剧","latest":{"showId":68919,"date":"2026-12-26","label":"2026 圣诞特辑","source":"https://www.tvmaze.com/episodes/3841981/ludwig-s02-special-christmas-special"}},{"title":"探长林尼","english":"Lynley","year":"2025","seasons":"S01","summary":"探长林尼与警探哈弗斯搭档，在英格兰东部追查一系列疑案。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/658/1646219.jpg","category":"英剧","latest":{"date":"2025-09-25","label":"S01E04 · With No One as a Witness"},"link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1LfjrwZXlCXg6s0AZqCq60e75QsaE-Qh8n7C9vzfgneB-JATOV58kSe1cHriR4WutKC8cf4I65vWallNZleYsO4|hugJY08cYtI"},{"title":"喜鹊谋杀案","english":"Magpie Murders","year":"2022","seasons":"S01","summary":"一本侦探小说缺了结尾，编辑追查作者之死，现实和书中两桩谜案映照出相同的线索。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/395/988884.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~14du-r5Dk-foKB7Q5ElfNBXd9M5mP2hVGCfUIUwXJz_FHQomwd1FBW2V-iDgU9xmSAFlNaSwVQc7jqMOghT_TEU|Zi01UqRZMtg","category":"英剧","latest":{"showId":49328,"date":"2022-02-10","label":"S01E06","source":"https://www.tvmaze.com/episodes/2273268/magpie-murders-1x06-episode-6"}},{"title":"翠鸟谋杀案","english":"Marble Hall Murders","year":"2026","seasons":"S01","summary":"编辑苏珊接手一部侦探小说续作，现实中的命案却让她成了嫌疑人；书中的庞德也在科孚岛追查一起死亡事件。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/635/1588026.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1FaFUoC9xjmsXwuzqlvLaG3-D_yWUxnu8R65Nw_ytqcnK9JkjMqUbOFU3tqD1iBvXkp6VxRQ-6CchP49vTsDzWo|hTvKDHgSlDU","category":"英剧","latest":{"showId":82330,"date":"2026-10-11","label":"S01E06","source":"https://www.tvmaze.com/episodes/3613724/marble-hall-murders-1x06-episode-6"}},{"title":"探案拍档","english":"McDonald & Dodds","year":"2020","seasons":"S03–S04","summary":"从伦敦调来的女警和熟悉巴斯的老刑警被安排做搭档，各用自己的办法追查当地命案。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/514/1286857.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~181A4lpWo_WEQ17lvavIqQ664-R--E8l2PiBhrMpr0wvHBbXTgBpJW224clFRxPt_v0SnbNFVfZVMFoxYE1ul9M|CROpIErQofE","category":"英剧","latest":{"showId":46337,"date":"2024-08-04","label":"S04E03 · Wedding Fever","source":"https://www.tvmaze.com/episodes/2803260/mcdonald-dodds-4x03-wedding-fever"}},{"title":"月光花谋杀案","english":"Moonflower Murders","year":"2024","seasons":"S01","summary":"一位读者从小说中认出一桩旧案的线索后失踪，编辑苏珊又得在虚构与现实之间来回追查。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/534/1335912.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1zMR8RTQ-GXsdBrdhWoBiM-HWT8LIDWfJkGc7Ku-3-yzXQDu28pFl_o5wYIGQI5-w2oTz1Ed81Gq-loIATueMZs|ZAQNuWHfNkE","category":"英剧","latest":{"showId":79431,"date":"2024-10-20","label":"S01E06","source":"https://www.tvmaze.com/episodes/2996179/moonflower-murders-1x06-episode-6"}},{"title":"晚祷前的谋杀","english":"Murder Before Evensong","year":"2025","seasons":"S01","summary":"一座英国村庄的教堂改建引发争执，随后发生的命案让牧师着手追查。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/588/1471686.jpg","category":"英剧","latest":{"date":"2025-11-03","label":"S01E06 · Episode 6"},"link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~16QUDF-V6ALggvLnL20VgT3-K3Tn1CsCbUuzCBzNBAKp3PFSAtelOYmf5CHPK3gnDgsyElmp_Qn0IyzMVBIxCv0|k-RhzSmVCXM"},{"title":"谋杀解谜专栏","english":"Murder Most Puzzling","year":"2025","seasons":"S01","summary":"小镇发生命案，警方请来以解字谜闻名的科拉帮忙。她擅长破谜，自己的过去也留着不少疑问。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/574/1436530.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1gLWtcEFFAgAdWPHRlXIq5_6xjqKhs3_TaVVNxoH2hVVEbHxDrofG6owifnTkFaWOcrCfXcAPXcfxSiJrqQVtD8|yhv_iBdQYh4","category":"英剧","latest":{"showId":85192,"date":"2025-07-03","label":"S01E03","source":"https://www.tvmaze.com/episodes/3276783/murder-most-puzzling-1x03-episode-3"}},{"title":"奇探佩辛丝","english":"Patience","year":"2025","seasons":"S01–S02","summary":"在约克郡警局整理档案的佩辛丝能从旧记录中看出异常，一位警探请她把这种本领用到现场调查。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/607/1518036.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1U2EvzSogYJ0EKa5sIbf_LhEW3tLuuZghsgn6xGp-HcIqgi3KuiBd990FM43J50jvgYyGGlprVPzzyMLw4nJFN8|vQHfVW3IFgA","category":"英剧","latest":{"showId":75010,"date":"2026-01-07","label":"S02E08 · Hostage","source":"https://www.tvmaze.com/episodes/3493473/patience-2x08-hostage"}},{"title":"设得兰谜案","english":"Shetland","year":"2013","seasons":"S01–S09","summary":"设得兰群岛上的警探追查本地命案，旧友、亲属和邻居的往事常常牵在同一桩案子里。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/651/1627908.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1ZwbwBrkmIHQa7wZOI-ZHSilJuEb4kgNpS9Siwz1-sCnDOPXehWMRuYl6AGudkPmTZ8QapngjL830jXyzgYDpSg|hgE0XRzoujc","category":"英剧","latest":{"showId":1852,"date":"2026-12-17","label":"S11E06","source":"https://www.tvmaze.com/episodes/3832071/shetland-11x06-episode-6"}},{"title":"博尼法斯修女探案","english":"Sister Boniface Mysteries","year":"2022","seasons":"S01–S04＋特辑","summary":"会化验也爱骑小摩托的博尼法斯修女拿着犯罪现场留下的细小证据，帮村里的警方破案。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/405/1013296.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1pW3EwXqjwtIOuvB5DSIVbRFZkjHIvv1usw9LP2-S5EgADzWJIz5YT482A21-XV-zywrdIDzsKamuAlHDrR-DaM|WljsW7vxdvQ","category":"英剧","latest":{"showId":45841,"date":"2025-10-07","label":"S04E08 · And Then There Were Nun","source":"https://www.tvmaze.com/episodes/3335382/sister-boniface-mysteries-4x08-and-then-there-were-nun"}},{"title":"斯特莱克探案集","english":"Strike","year":"2017","seasons":"S01–S05","summary":"私家侦探斯特莱克和助手罗宾在伦敦调查警方难以处理的案件，两人的搭档关系也随之改变。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/655/1639862.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1h41Y8gD2auEWFvwQSdcIVCUJhy4GVs0zSrg6leHp72jNB48S7LEv-Fe1dCMzUO043-STz460xuET6RBV-rxK64|pDulKm7OKH0","category":"英剧","latest":{"showId":22390,"date":"2026-12-13","label":"S07E05 · The Running Grave: Part 5","source":"https://www.tvmaze.com/episodes/3833969/strike-7x05-the-running-grave-part-5"}},{"title":"切尔西侦探","english":"The Chelsea Detective","year":"2022","seasons":"S01–S04","summary":"住在船屋的探长带着搭档查案，沿着线索走进伦敦切尔西体面街景背后的生活。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/634/1585059.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1pgNEIoUYRRsyuG6TGGEk3BrGQADPEJPO9QuoYlJEaVuwiMMxtOWK3J5Dv32wHVcY_C1ysPZl_iwnA7FaSypTJ4|_xiiR_XZpxM","category":"英剧","latest":{"showId":54279,"date":"2026-08-24","label":"S04E04 · The Petrov Extension","source":"https://www.tvmaze.com/episodes/3681263/the-chelsea-detective-4x04-the-petrov-extension"}},{"title":"王冠","english":"The Crown","year":"2016","seasons":"S01–S06","summary":"伊丽莎白二世继位后，在王室家庭关系、国家事务和时代变化之间履行自己的职责。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/632/1580063.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1jylhZZo4wKUMIlaw_89ziTnyeKJedU20pR78cpvcd_SvQn8HYhubDimyGH0u7hThHLtKD08ZMauJOxZ-Xyg_2U|sFy1ToDuJ6U","category":"英剧","latest":{"showId":3594,"date":"2023-12-14","label":"S06E10 · Sleep, Dearie Sleep","source":"https://www.tvmaze.com/episodes/2663680/the-crown-6x10-sleep-dearie-sleep"}},{"title":"马洛谋杀俱乐部","english":"The Marlow Murder Club","year":"2024","seasons":"S01–S03","summary":"一声枪响让退休考古学家朱迪丝找了两位邻居搭伙查案，小镇生活成了她们的线索来源。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/618/1545956.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1YKSmKT7w4GUcZ4XN1dIDGfY25KsjuoLaMxyBJsvf4hR6b5h4zwbuJvO5NvmW0xI-4UB0XmEvyJb9jaaSeXGnM4|ofBbU7Vnjbc","category":"英剧","latest":{"showId":69129,"date":"2026-03-18","label":"S03E06 · An Appetite for Murder: Part Two","source":"https://www.tvmaze.com/episodes/3556930/the-marlow-murder-club-3x06-an-appetite-for-murder-part-two"}},{"title":"探长薇拉","english":"Vera","year":"2011","seasons":"S01–S14","summary":"薇拉走访英格兰东北部的海岸、小镇和农庄，追问一桩桩命案中容易被忽视的细节。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/550/1376455.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1YVHpiw_5xBkwRMXulxAdBOwBsKxbVUJKESGPLOKYPyaVCfbi6-G9QsVaIyK2m3BX_arL_uJElWUXJM0tN48dGM|jfT00VTAyfI","category":"英剧","latest":{"showId":3302,"date":"2025-01-02","label":"S14E02 · The Dark Wives","source":"https://www.tvmaze.com/episodes/3035121/vera-14x02-the-dark-wives"}},{"title":"惠镇珀尔侦探社","english":"Whitstable Pearl","year":"2021","seasons":"S01–S03","summary":"海边餐馆老板珀尔开了一家侦探社，用自己对小镇和邻居的了解追查本地案件。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/540/1350551.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1VHPEF19wBmocn8IAfeFCdtBtlvrdAdQS4XS29zpR5_riEEZoWZalOCPBsZzBGU9OkVtmCNurR9nLI4SxXp8d5c|WXk_s4-8_ao","category":"英剧","latest":{"showId":50893,"date":"2024-11-25","label":"S03E06 · Someone Like Me","source":"https://www.tvmaze.com/episodes/3008831/whitstable-pearl-3x06-someone-like-me"}},{"title":"是大臣","english":"Yes Minister","year":"1980","seasons":"S01–S03","summary":"新任大臣哈克想办成几件事，常务次官汉弗莱总能用最礼貌、最繁琐的程序把事情拖回原样。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/206/517241.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1-YnICauU70MreJKy-wzaktr4L1imvUXXDul9wiz7cD4TwGfowSeEDIPvymFnDnajjRCu3CNn-F-CZRgktHOIJA|KoD60AuiX3w","category":"英剧","latest":{"showId":1606,"date":"1984-12-27","label":"Party Games","source":"https://www.tvmaze.com/episodes/141466/yes-minister-s03-special-party-games"}},{"title":"是首相","english":"Yes Prime Minister","year":"1986","seasons":"S01–S02","summary":"成了首相的哈克搬进唐宁街，汉弗莱和伯纳德继续陪他处理政策、公关和官僚系统里的难题。","poster":"https://static.tvmaze.com/uploads/images/original_untouched/25/62845.jpg","link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~16JOTTlSxpFoc7XEzRKH9MHoEcnUcEO_AG1iXVj19hSKkY-4XsyIF72hQ_vvGCaIjvrr40y9Fz9wvygsWUPkLNs|fpmPQqDEJ0k","category":"英剧","latest":{"showId":6647,"date":"1988-01-28","label":"S02E08 · The Tangled Web","source":"https://www.tvmaze.com/episodes/391801/yes-prime-minister-2x08-the-tangled-web"}},{"title":"长话短说","english":"Long Story Short","year":"2025","seasons":"S01","category":"动漫","categories":["动漫"],"poster":"https://static.tvmaze.com/uploads/images/original_untouched/577/1444561.jpg","summary":"从不同年代的家庭片段，拼出三个兄弟姐妹一路长大的故事。","latest":{"label":"S01E10 Uncle Barry","date":"2025-08-22"},"link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1EaUJdjvas8kQqhReeKq3REjtLXo8MFqX-p2qvwaPtEpEVBU5goKR-j-aj3xcpqpFxoroXzQC64v4Qvxd1Rahbw|GXEtBVcwikc"},{"title":"人生想得美","english":"Living the Dream","year":"2026","seasons":"S01","category":"动漫","categories":["动漫"],"poster":"https://static.tvmaze.com/uploads/images/original_untouched/657/1644737.jpg","summary":"两个手头拮据的好友在伦敦一家环保食品公司工作，一边想升职，一边闹出各种乱子。","latest":{"label":"S01E08 Make or Break","date":"2026-12-18"},"link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1nPp87nz78Uk4ypBcKZUZeR2Bm3wJ82yrqeThEe5-feiH-CSJQPV6YKnG-zrin5mlwy3A2oMWaQwAbgKhicskkM|kNJT6t2WbFY"},{"title":"中央公园","english":"Central Park","year":"2020","seasons":"S01–S03","category":"动漫","categories":["动漫"],"poster":"https://static.tvmaze.com/uploads/images/original_untouched/329/824625.jpg","summary":"纽约中央公园的管理员一家联手守护公园，阻止一位富豪把它改建成公寓。","latest":{"label":"S03E13 The Brandenpire Strikes Back","date":"2022-11-18"},"link":"https://pan.quark.cn/open/v1/oauth/agent#/skill-sub-file-list?fid=~1W9qzI7hckesXkWH9Vf7jWXQtPKLE7LfZQ2hLlwDgmFiHFgG9mxiRYRb_NWihml87qgcPOtgXctGuRBVDc07Hr8|WlHX5oZaqh8"}],"categories":["英剧","动漫"]}</script>
+<script>
+const byId = id => document.getElementById(id);
+const data = JSON.parse(byId("library").textContent);
+const categoryButtons = new Map();
+let activeCategory = "";
+
+const newestFirst = [...data.shows].sort((a, b) =>
+  (b.latest?.date || "").localeCompare(a.latest?.date || "")
+);
+
+function make(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function poster(show) {
+  const art = make("div", show.title, "artwork");
+  art.setAttribute("aria-hidden", "true");
+  if (show.poster) {
+    const image = make("img");
+    image.alt = "";
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.referrerPolicy = "no-referrer";
+    image.addEventListener("error", () => image.remove(), { once: true });
+    image.src = show.poster;
+    art.append(image);
+  }
+  return art;
+}
+
+function makeCard(show, index) {
+  const card = make(show.link ? "a" : "article", null, "card");
+  if (show.link) {
+    card.href = show.link;
+    card.target = "_blank";
+    card.rel = "noopener noreferrer";
+    card.setAttribute("aria-label", "在夸克打开《" + show.title + "》");
+    card.setAttribute("aria-describedby", "collection-" + index);
+  }
+  const body = make("div", null, "card-body");
+  const meta = make("p", null, "collection-meta");
+  meta.id = "collection-" + index;
+  meta.append(make("strong", "已收藏 " + show.seasons), document.createTextNode(" · " + show.year));
+  body.append(make("h2", show.title), meta);
+  if (show.english) body.append(make("p", show.english, "english"));
+  const latest = make("p", null, "latest");
+  if (show.latest?.date) {
+    latest.append(
+      document.createTextNode("更新至："),
+      make("strong", show.latest.label + " · " + show.latest.date)
+    );
+  } else {
+    latest.textContent = "播出信息待核";
+  }
+  body.append(latest);
+  if (show.summary) body.append(make("p", show.summary, "description"));
+  if (show.link) body.append(make("span", "在夸克打开 ↗", "entry"));
+  card.append(poster(show), body);
+  return card;
+}
+
+function render() {
+  const query = byId("search").value.trim().toLocaleLowerCase();
+  const matches = newestFirst.filter(show => {
+    const title = [show.title, show.english].join(" ").toLocaleLowerCase();
+    return (!activeCategory || show.category === activeCategory) && (!query || title.includes(query));
+  });
+  byId("heading").textContent = query ? "搜索结果" : activeCategory || "最近播出";
+  byId("count").textContent = matches.length + " 部";
+  byId("wall").replaceChildren(...matches.map(makeCard));
+  byId("empty").hidden = matches.length !== 0;
+  for (const [category, button] of categoryButtons) {
+    button.setAttribute("aria-pressed", String(category === activeCategory));
+  }
+}
+
+const themeKey = "private-media-library.appearance";
+const supported = ["system", "light", "dark"];
+const system = window.matchMedia("(prefers-color-scheme: dark)");
+const controls = [...byId("theme").querySelectorAll("button[data-choice]")];
+let appearance = "system";
+try {
+  const remembered = localStorage.getItem(themeKey);
+  if (supported.includes(remembered)) appearance = remembered;
+} catch { /* File browsers may disable storage. */ }
+
+function paintAppearance() {
+  document.documentElement.dataset.theme = appearance === "system" ? (system.matches ? "dark" : "light") : appearance;
+  for (const control of controls) {
+    control.setAttribute("aria-pressed", String(control.dataset.choice === appearance));
+  }
+}
+
+for (const control of controls) {
+  control.addEventListener("click", () => {
+    appearance = control.dataset.choice;
+    try { localStorage.setItem(themeKey, appearance); } catch { /* Keep this choice for the current tab. */ }
+    paintAppearance();
+  });
+}
+if (system.addEventListener) system.addEventListener("change", paintAppearance);
+else if (system.addListener) system.addListener(paintAppearance);
+paintAppearance();
+
+for (const category of ["", ...new Set(data.shows.map(show => show.category).filter(Boolean))]) {
+  const button = make("button", category || "全部", "category");
+  button.type = "button";
+  button.addEventListener("click", () => { activeCategory = category; render(); });
+  categoryButtons.set(category, button);
+  byId("categories").append(button);
+}
+byId("search").addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
